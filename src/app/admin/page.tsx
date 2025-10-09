@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shield, LogOut, Filter, Search, Eye, Calendar, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { Shield, LogOut, Filter, Search, Eye, Calendar, AlertTriangle, CheckCircle, Clock, Trash2, Home, ArrowLeft } from 'lucide-react';
 import Cookies from 'js-cookie';
+import Link from 'next/link';
 
 interface Report {
   _id: string;
@@ -100,6 +101,28 @@ export default function AdminPanel() {
       }
     } catch (err) {
       console.error('Failed to update status:', err);
+    }
+  };
+
+  const deleteReport = async (reportId: string) => {
+    if (!confirm('Are you sure you want to delete this report? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/admin/reports?reportId=${reportId}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        fetchReports();
+        setSelectedReport(null);
+      } else {
+        alert('Failed to delete report');
+      }
+    } catch (err) {
+      console.error('Failed to delete report:', err);
+      alert('Failed to delete report');
     }
   };
 
@@ -210,13 +233,23 @@ export default function AdminPanel() {
               </div>
             </div>
 
-            <button
-              onClick={handleLogout}
-              className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:shadow-lg transition-all duration-300"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Logout</span>
-            </button>
+            <div className="flex items-center space-x-3">
+              <Link
+                href="/"
+                className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white rounded-lg hover:shadow-lg transition-all duration-300"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Portal</span>
+              </Link>
+              
+              <button
+                onClick={handleLogout}
+                className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:shadow-lg transition-all duration-300"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Logout</span>
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -514,6 +547,19 @@ export default function AdminPanel() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div className="pt-4 border-t border-[#2D2D44] dark:border-[#4A3828]">
+                  <button
+                    onClick={() => deleteReport(selectedReport.reportId)}
+                    className="w-full flex items-center justify-center space-x-2 py-3 px-4 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300"
+                  >
+                    <Trash2 className="w-5 h-5" />
+                    <span>Delete Report</span>
+                  </button>
+                  <p className="text-xs text-center text-[#94A3B8] dark:text-[#D4C5AA] mt-2">
+                    ⚠️ This action cannot be undone
+                  </p>
                 </div>
               </div>
             </motion.div>
